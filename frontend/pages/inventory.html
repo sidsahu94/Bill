@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Inventory Control - Smart Billing</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#F7F4EE">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Smart Billing">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link href="/vendor/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to main content</a>
+  <div id="navbar-placeholder"></div>
+
+  <main class="container py-4 mb-5" id="main">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-end mb-4 gap-3">
+      <div>
+        <h1 class="page-title">Inventory Control</h1>
+        <p class="page-subtitle">Monitor stock valuation, resolve low-stock alerts, and audit every unit movement.</p>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="/pages/products.html" class="saas-btn saas-btn-secondary">Manage Catalogue</a>
+        <a href="/pages/billing.html" class="saas-btn saas-btn-primary">New Billing</a>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-12 col-sm-6 col-lg-3">
+        <div class="ledger-card-forest h-100">
+          <div class="kpi-title">Stock Valuation</div>
+          <div class="kpi-value" id="invValuation"><span class="skeleton-block" style="width: 120px; height: 28px;"></span></div>
+          <div class="text-muted-custom mt-2" style="font-size: 0.8125rem;" id="invUnitCount">Checking units…</div>
+        </div>
+      </div>
+      <div class="col-12 col-sm-6 col-lg-3">
+        <div class="ledger-card h-100">
+          <div class="kpi-title">Healthy SKUs</div>
+          <div class="kpi-value text-positive" id="invHealthyCount">-</div>
+          <div class="text-muted-custom mt-2" style="font-size: 0.8125rem;">Above reorder threshold</div>
+        </div>
+      </div>
+      <div class="col-12 col-sm-6 col-lg-3">
+        <div class="ledger-card h-100">
+          <div class="kpi-title">Low Stock Alerts</div>
+          <div class="kpi-value text-bronze" id="invLowCount">-</div>
+          <div class="text-muted-custom mt-2" style="font-size: 0.8125rem;">At or below alert level</div>
+        </div>
+      </div>
+      <div class="col-12 col-sm-6 col-lg-3">
+        <div class="ledger-card h-100">
+          <div class="kpi-title">Out of Stock</div>
+          <div class="kpi-value text-danger-soft" id="invZeroCount">-</div>
+          <div class="text-muted-custom mt-2" style="font-size: 0.8125rem;">Requires replenishment</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ledger-card mb-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <span class="kpi-title mb-0">SKU Stock Health Distribution</span>
+        <span class="font-mono text-muted-custom" style="font-size: 0.78rem;" id="invHealthSummary">Calculating…</span>
+      </div>
+      <div class="stock-gauge-track" id="invGaugeTrack" role="img" aria-label="SKU stock health distribution"></div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-12 col-xl-7">
+        <div class="ledger-card p-0 overflow-hidden h-100">
+          <div class="p-3 d-flex flex-wrap justify-content-between align-items-center gap-2" style="border-bottom: 1px solid var(--border-subtle);">
+            <h2 class="section-heading">Stock Balances</h2>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <div class="d-flex gap-1" role="group" aria-label="Filter stock status">
+                <button type="button" class="filter-pill active" data-inv-filter="all">All</button>
+                <button type="button" class="filter-pill" data-inv-filter="low">Low Stock</button>
+                <button type="button" class="filter-pill" data-inv-filter="out">Out of Stock</button>
+              </div>
+              <input id="invSearch" class="saas-input" style="width: 180px; padding: 6px 10px;" placeholder="Filter SKU or name…">
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-hover responsive-stack-table" id="inventoryTable">
+              <thead>
+                <tr>
+                  <th class="ps-4">Product</th>
+                  <th>Category</th>
+                  <th>Current Stock</th>
+                  <th>Alert Level</th>
+                  <th class="text-end pe-4">Quick Adjust</th>
+                </tr>
+              </thead>
+              <tbody id="inventoryTbody">
+                <tr><td colspan="5" class="text-center text-muted-custom py-5">Loading inventory…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-xl-5">
+        <div class="ledger-card p-0 overflow-hidden h-100">
+          <div class="p-3 d-flex justify-content-between align-items-center gap-2" style="border-bottom: 1px solid var(--border-subtle);">
+            <h2 class="section-heading">Movement Timeline</h2>
+            <input id="logSearch" class="saas-input" style="width: 170px; padding: 6px 10px;" placeholder="Filter log…">
+          </div>
+          <div style="max-height: 540px; overflow-y: auto;">
+            <ul class="timeline-list" id="auditLogTimeline">
+              <li class="text-center text-muted-custom py-5">Loading movement log…</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="modal fade" id="customAdjustModal" tabindex="-1" aria-labelledby="customAdjustTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content" style="background-color: var(--bg-surface); border: 1px solid var(--border-strong); border-radius: var(--radius-md); color: var(--text-primary);">
+        <div class="modal-header" style="border-bottom: 1px solid var(--border-subtle);">
+          <h2 class="section-heading" id="customAdjustTitle">Custom Stock Adjustment</h2>
+          <button type="button" class="saas-btn saas-btn-secondary saas-btn-sm" data-bs-dismiss="modal" aria-label="Close">Close</button>
+        </div>
+        <form id="customAdjustForm">
+          <div class="modal-body">
+            <input type="hidden" id="customAdjustId">
+            <p class="text-muted-custom mb-3" id="customAdjustMeta"></p>
+            <div class="saas-input-group">
+              <label for="customAdjustDelta" class="saas-label">Quantity Change (negative to deduct)</label>
+              <input id="customAdjustDelta" type="number" step="1" class="saas-input font-mono" placeholder="e.g. 25 or -3" required>
+            </div>
+            <div class="saas-input-group mb-0">
+              <label for="customAdjustReason" class="saas-label">Audit Reason</label>
+              <input id="customAdjustReason" class="saas-input" value="Supplier restock" maxlength="120" required>
+            </div>
+          </div>
+          <div class="modal-footer" style="border-top: 1px solid var(--border-subtle);">
+            <button type="submit" class="saas-btn saas-btn-primary saas-btn-sm">Record Adjustment</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/vendor/gsap.min.js" defer></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/navbar.js"></script>
+  <script src="/js/inventory.js"></script>
+  <script src="/js/pwa.js"></script>
+</body>
+</html>

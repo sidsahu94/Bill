@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Business Overview - Smart Billing</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#F7F4EE">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Smart Billing">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link href="/vendor/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to main content</a>
+  <div id="navbar-placeholder"></div>
+
+  <main class="container py-4 mb-5" id="main">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-end mb-4 gap-3">
+      <div>
+        <h1 class="page-title">Business Overview</h1>
+        <p class="page-subtitle">Daily turnover, monthly sales growth, stock warnings, and payment velocity.</p>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="/pages/billing.html" class="saas-btn saas-btn-primary">New Billing</a>
+        <a href="/pages/gst-reports.html" class="saas-btn saas-btn-secondary">GST Reports</a>
+        <button type="button" id="exportReportBtn" class="saas-btn saas-btn-secondary">Export CSV</button>
+      </div>
+    </div>
+
+    <div id="smartAlertsContainer" class="mb-4">
+      <span class="skeleton-block w-100" style="height: 44px;"></span>
+    </div>
+
+    <!-- Revenue Stage + Ledger Metric Strip -->
+    <section class="ledger-card p-0 overflow-hidden mb-4" aria-label="Primary Revenue Stage">
+      <div class="row g-0">
+        <div class="col-12 col-lg-4 d-flex flex-column justify-content-between p-4" style="background-color: var(--accent); color: var(--accent-ink);">
+          <div>
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <div class="kpi-title mb-0" style="color: rgba(250, 247, 240, 0.80);">This Month Revenue</div>
+              <span class="status-tag" style="background: rgba(255,255,255,0.14); border-color: rgba(255,255,255,0.22); color: #FAF7F0;" id="kpiGrowthBadge">0.0%</span>
+            </div>
+            <div class="kpi-value font-mono" style="color: #FAF7F0; font-size: clamp(1.75rem, 3vw, 2.35rem);" id="kpiRevenue"><span class="skeleton-block" style="width: 140px; height: 34px;"></span></div>
+          </div>
+          <div class="pt-4 mt-4 d-flex flex-column gap-2" style="border-top: 1px solid rgba(255,255,255,0.16); font-size: 0.85rem;">
+            <div class="d-flex justify-content-between align-items-center">
+              <span style="color: rgba(250,247,240,0.82);">Today's Settlement</span>
+              <strong class="font-mono" id="kpiTodayRevenue">₹0.00</strong>
+            </div>
+            <div class="d-flex justify-content-between align-items-center">
+              <span style="color: rgba(250,247,240,0.82);">Invoices Issued Today</span>
+              <span class="font-mono"><strong id="kpiTodayBills">0</strong> bills · <a href="/pages/history.html" style="color: #FAF7F0; text-decoration: underline;">Ledger</a></span>
+            </div>
+          </div>
+        </div>
+        <div class="col-12 col-lg-8 p-3 p-md-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h2 class="section-heading">Revenue Trajectory</h2>
+            <div class="d-flex gap-1" role="group" aria-label="Chart granularity">
+              <button type="button" class="filter-pill active" id="chartMonthlyBtn">Monthly</button>
+              <button type="button" class="filter-pill" id="chartDailyBtn">Daily (14d)</button>
+            </div>
+          </div>
+          <div style="position: relative; height: 260px; width: 100%;">
+            <canvas id="revenueChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="ledger-metric-strip mb-4" id="kpiRow">
+      <div class="ledger-metric-cell">
+        <div class="kpi-title">Lifetime Revenue</div>
+        <div class="kpi-value" id="kpiLifetime"><span class="skeleton-block" style="width: 110px; height: 28px;"></span></div>
+      </div>
+      <div class="ledger-metric-cell">
+        <div class="kpi-title">Average Ticket</div>
+        <div class="kpi-value" id="kpiAov"><span class="skeleton-block" style="width: 96px; height: 28px;"></span></div>
+      </div>
+      <div class="ledger-metric-cell">
+        <div class="kpi-title">Invoices Issued</div>
+        <div class="kpi-value text-accent" id="kpiBills"><span class="skeleton-block" style="width: 64px; height: 28px;"></span></div>
+      </div>
+      <div class="ledger-metric-cell">
+        <div class="kpi-title">Pending Credit</div>
+        <div class="kpi-value text-bronze" id="kpiPendingCredit">₹0.00</div>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-12 col-lg-5">
+        <div class="ledger-card p-0 overflow-hidden h-100">
+          <div class="p-3 d-flex justify-content-between align-items-center" style="border-bottom: 1px solid var(--border-subtle);">
+            <h2 class="section-heading">Recent Invoices</h2>
+            <a href="/pages/history.html" class="text-accent text-decoration-none" style="font-size: 0.8rem; font-weight: 600;">Full Ledger</a>
+          </div>
+          <div class="table-responsive">
+            <table class="table compact-table">
+              <thead>
+                <tr>
+                  <th class="ps-3">Invoice</th>
+                  <th>Customer</th>
+                  <th class="text-end pe-3">Amount</th>
+                </tr>
+              </thead>
+              <tbody id="recentInvoicesTbody">
+                <tr><td colspan="3" class="text-center text-muted-custom py-4">Loading…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-lg-3">
+        <div class="ledger-card h-100">
+          <h2 class="section-heading mb-3">Payment Mix</h2>
+          <div style="position: relative; height: 240px; width: 100%;">
+            <canvas id="paymentModeChart"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-lg-4">
+        <div class="ledger-card h-100">
+          <h2 class="section-heading mb-3">Top Products Sold</h2>
+          <div style="position: relative; height: 240px; width: 100%;">
+            <canvas id="topProductsChart"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="col-12">
+        <div class="ledger-card p-0 overflow-hidden">
+          <div class="p-3 d-flex justify-content-between align-items-center" style="border-bottom: 1px solid var(--border-subtle);">
+            <h2 class="section-heading">Top Customers by Volume</h2>
+            <a href="/pages/customers.html" class="text-accent text-decoration-none" style="font-size: 0.8rem; font-weight: 600;">Directory</a>
+          </div>
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th class="ps-3">Customer</th>
+                  <th class="text-center">Bills</th>
+                  <th class="text-end pe-3">Spend</th>
+                </tr>
+              </thead>
+              <tbody id="overviewCustomersTbody">
+                <tr><td colspan="3" class="text-center text-muted-custom py-4">Loading…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/vendor/gsap.min.js" defer></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/navbar.js"></script>
+  <script src="/js/dashboard.js"></script>
+  <script src="/js/pwa.js"></script>
+</body>
+</html>

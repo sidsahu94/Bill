@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>New Billing - Smart Billing</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#F7F4EE">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Smart Billing">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link href="/vendor/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to main content</a>
+  <div id="navbar-placeholder"></div>
+
+  <main class="container py-4 mb-5" id="main">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+      <div>
+        <h1 class="page-title">New Billing</h1>
+        <p class="page-subtitle">Scan SKU/barcode or pick items, customize GST, preview the invoice sheet, and issue.</p>
+      </div>
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <button type="button" id="togglePreviewBtn" class="saas-btn saas-btn-secondary saas-btn-sm" aria-pressed="false">Live Invoice Preview</button>
+        <span class="status-tag bronze font-mono" style="padding: 6px 12px; font-size: 0.875rem;" id="invoiceNumberDisplay">
+          INV-LOADING
+        </span>
+      </div>
+    </div>
+
+    <div id="lastSavedBanner" class="ledger-alert success mb-3 d-none justify-content-between align-items-center flex-wrap gap-2">
+      <span id="lastSavedText">Invoice saved.</span>
+      <div class="d-flex gap-2">
+        <button type="button" id="printLastSavedBtn" class="saas-btn saas-btn-secondary saas-btn-sm">Print Last Invoice</button>
+        <button type="button" id="downloadLastSavedBtn" class="saas-btn saas-btn-primary saas-btn-sm">Download PDF</button>
+      </div>
+    </div>
+
+    <div class="pos-grid">
+      <!-- LEFT PANEL: Product Discovery & Barcode Input -->
+      <section class="ledger-card" aria-label="Product catalog and barcode scanner">
+        <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+          <h2 class="section-heading">Product Discovery</h2>
+          <span class="text-dim font-mono" style="font-size: 0.75rem;">Press Ctrl+K to search</span>
+        </div>
+
+        <div class="mb-3">
+          <label for="catalogSearch" class="visually-hidden">Search products or scan barcode/SKU</label>
+          <input id="catalogSearch" class="saas-input font-mono" placeholder="Scan SKU / barcode or search…">
+        </div>
+
+        <div class="d-flex flex-wrap gap-1 mb-3" id="posCategoryPills" role="group" aria-label="Filter catalog by category">
+          <button type="button" class="filter-pill active" data-pos-cat="all">All</button>
+        </div>
+
+        <div id="catalogGrid" class="catalog-grid">
+          <div class="text-muted-custom py-4 text-center" style="grid-column: 1 / -1;">Loading product catalogue…</div>
+        </div>
+      </section>
+
+      <!-- RIGHT PANEL: Customer, Cart, Custom GST & Checkout -->
+      <div class="d-flex flex-column gap-3">
+        <div class="ledger-card">
+          <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+            <h2 class="section-heading">1. Customer &amp; Tax Regime</h2>
+            <button type="button" id="quickAddCustomerBtn" class="saas-btn saas-btn-secondary saas-btn-sm">+ Quick Customer</button>
+          </div>
+          <form id="billingHeader">
+            <div class="row g-3">
+              <div class="col-12 col-sm-6">
+                <label for="customerSelect" class="saas-label">Customer</label>
+                <select id="customerSelect" class="saas-input">
+                  <option value="">Standard walk-in customer</option>
+                </select>
+              </div>
+              <div class="col-12 col-sm-6">
+                <label for="taxType" class="saas-label">Tax Regime</label>
+                <select id="taxType" class="saas-input">
+                  <option value="CGST_SGST">Intra-state (CGST + SGST)</option>
+                  <option value="IGST">Inter-state (IGST)</option>
+                </select>
+              </div>
+              <div class="col-12 col-sm-6">
+                <label for="customerGST" class="saas-label">Customer GSTIN</label>
+                <input id="customerGST" class="saas-input font-mono" readonly placeholder="Auto-populated">
+              </div>
+              <div class="col-12 col-sm-6">
+                <label for="customerAddress" class="saas-label">Billing Address</label>
+                <input id="customerAddress" class="saas-input" readonly placeholder="Auto-populated">
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <div class="ledger-card">
+          <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+            <h2 class="section-heading">2. Invoice Cart &amp; Custom GST</h2>
+            <div class="d-flex gap-2">
+              <button type="button" class="saas-btn saas-btn-secondary saas-btn-sm" id="clearDraftBtn">Clear Cart</button>
+              <button type="button" class="saas-btn saas-btn-secondary saas-btn-sm" id="addProductBtn">
+                Add Row <kbd class="ms-1 font-mono" style="font-size: 0.7rem; background: var(--bg-raised); color: var(--text-primary); border: 1px solid var(--border-strong); padding: 1px 5px; border-radius: 3px;">Alt+N</kbd>
+              </button>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-hover responsive-stack-table compact-table" id="invoiceTable">
+              <thead>
+                <tr>
+                  <th scope="col" style="min-width: 140px;">Product</th>
+                  <th scope="col">Rate</th>
+                  <th scope="col" style="width: 72px;">GST %</th>
+                  <th scope="col" style="width: 92px;">Qty</th>
+                  <th scope="col" class="text-end">Total</th>
+                  <th scope="col" style="width: 38px;" aria-label="Remove"></th>
+                </tr>
+              </thead>
+              <tbody id="invoiceTbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="ledger-card">
+          <h2 class="section-heading mb-3">3. Discount, Payment &amp; Settlement</h2>
+          <div class="row g-3 align-items-start">
+            <div class="col-12 col-md-6">
+              <label for="discount" class="saas-label">Discount</label>
+              <div class="d-flex gap-2 mb-3">
+                <input id="discount" type="number" class="saas-input font-mono" placeholder="0.00" min="0" step="0.01">
+                <select id="discountType" aria-label="Discount type" class="saas-input" style="width: 76px;">
+                  <option value="flat">₹</option>
+                  <option value="percentage">%</option>
+                </select>
+              </div>
+
+              <label for="paymentMethod" class="saas-label">Payment Method</label>
+              <select id="paymentMethod" class="saas-input mb-3">
+                <option value="UPI">UPI</option>
+                <option value="Card">Card</option>
+                <option value="Cash">Cash</option>
+                <option value="Credit">Credit (Pending settlement)</option>
+              </select>
+
+              <label for="invoiceNotes" class="saas-label">Notes / PO Terms (optional)</label>
+              <textarea id="invoiceNotes" class="saas-input" rows="2" maxlength="500" placeholder="Payment terms, PO ref, or delivery note…"></textarea>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <div class="ledger-summary-pane h-100 d-flex flex-column justify-content-between">
+                <div>
+                  <div class="d-flex justify-content-between mb-2 text-sm">
+                    <span class="text-muted-custom">Taxable Subtotal</span>
+                    <span id="taxableSubtotalDisplay" class="font-mono">₹0.00</span>
+                  </div>
+                  <div class="d-flex justify-content-between mb-2 text-sm" id="cgstSgstRow">
+                    <span class="text-muted-custom">CGST + SGST</span>
+                    <span id="cgstSgstDisplay" class="font-mono">₹0.00</span>
+                  </div>
+                  <div class="d-flex justify-content-between mb-2 d-none text-sm" id="igstRow">
+                    <span class="text-muted-custom">IGST</span>
+                    <span id="igstDisplay" class="font-mono">₹0.00</span>
+                  </div>
+                  <div class="d-flex justify-content-between pb-3 mb-3 text-sm" style="border-bottom: 1px solid var(--border-subtle);">
+                    <span class="text-muted-custom">Discount</span>
+                    <span id="discountDisplay" class="font-mono text-danger-soft">-₹0.00</span>
+                  </div>
+                </div>
+                <div class="d-flex justify-content-between align-items-baseline pt-1">
+                  <span class="saas-label mb-0">Grand Total</span>
+                  <div class="kpi-value text-accent pulse-value" id="totalAmountDisplay">₹0.00</div>
+                </div>
+                <input type="hidden" id="totalAmount" value="0">
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex flex-wrap justify-content-end gap-2 mt-4 pt-3" style="border-top: 1px solid var(--border-subtle);">
+            <button type="button" class="saas-btn saas-btn-secondary" id="printInvoiceBtn">Preview / Print PDF</button>
+            <button type="button" class="saas-btn saas-btn-primary px-4" id="saveInvoiceBtn">
+              Save Invoice <kbd class="ms-1 font-mono" style="font-size: 0.7rem; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.28); padding: 1px 5px; border-radius: 3px;">Ctrl+Enter</kbd>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Paper Invoice Preview Panel (Toggleable) -->
+    <section id="livePreviewSection" class="paper-invoice-sheet mt-4 d-none" aria-label="Live Invoice Sheet Preview">
+      <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 pb-3 mb-3" style="border-bottom: 2px solid var(--accent);">
+        <div>
+          <div class="font-display" style="font-size: 1.4rem; font-weight: 600;" id="previewBizName">Your Business</div>
+          <div class="font-mono text-muted-custom" style="font-size: 0.78rem;" id="previewBizMeta">Configure business header in Settings</div>
+        </div>
+        <div class="d-flex flex-column align-items-sm-end gap-2">
+          <div class="d-flex flex-wrap align-items-center gap-2 no-print">
+            <select id="previewTemplateSelect" aria-label="Invoice print template" class="saas-input" style="width: auto; padding: 4px 10px; font-size: 0.78rem;">
+              <option value="classic">Classic Ivory Ledger</option>
+              <option value="executive">Forest Executive</option>
+              <option value="thermal">Thermal 80mm Receipt</option>
+            </select>
+            <button type="button" id="previewPrintWindowBtn" class="saas-btn saas-btn-secondary saas-btn-sm">Print PDF</button>
+          </div>
+          <div class="text-sm-end">
+            <div class="font-mono fw-semibold text-bronze" style="font-size: 0.9rem;">TAX INVOICE PREVIEW</div>
+            <div class="font-mono fw-semibold text-accent" id="previewInvNum">INV-</div>
+            <div class="text-dim" style="font-size: 0.78rem;" id="previewCustLine">Walk-in Customer</div>
+          </div>
+        </div>
+      </div>
+      <div id="livePreviewBody"></div>
+    </section>
+  </main>
+
+  <!-- Quick Customer Modal -->
+  <div class="modal fade" id="quickCustomerModal" tabindex="-1" aria-labelledby="quickCustomerTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content" style="background-color: var(--bg-surface); border: 1px solid var(--border-strong); border-radius: var(--radius-md); color: var(--text-primary);">
+        <div class="modal-header" style="border-bottom: 1px solid var(--border-subtle);">
+          <h2 class="section-heading" id="quickCustomerTitle">Add Quick Customer</h2>
+          <button type="button" class="saas-btn saas-btn-secondary saas-btn-sm" data-bs-dismiss="modal" aria-label="Close">Close</button>
+        </div>
+        <form id="quickCustomerForm">
+          <div class="modal-body">
+            <div class="saas-input-group">
+              <label for="qcName" class="saas-label">Business / Full Name</label>
+              <input id="qcName" class="saas-input" required>
+            </div>
+            <div class="row g-2">
+              <div class="col-6 saas-input-group">
+                <label for="qcContact" class="saas-label">Phone</label>
+                <input id="qcContact" class="saas-input font-mono">
+              </div>
+              <div class="col-6 saas-input-group">
+                <label for="qcGstin" class="saas-label">GSTIN</label>
+                <input id="qcGstin" class="saas-input font-mono" style="text-transform: uppercase;">
+              </div>
+            </div>
+            <div class="saas-input-group mb-0">
+              <label for="qcAddress" class="saas-label">Address</label>
+              <input id="qcAddress" class="saas-input">
+            </div>
+          </div>
+          <div class="modal-footer" style="border-top: 1px solid var(--border-subtle);">
+            <button type="submit" class="saas-btn saas-btn-primary saas-btn-sm">Save &amp; Select Customer</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+  <script src="/vendor/gsap.min.js" defer></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/pdfEngine.js"></script>
+  <script src="/js/billing.js"></script>
+  <script src="/js/navbar.js"></script>
+  <script src="/js/pwa.js"></script>
+</body>
+</html>

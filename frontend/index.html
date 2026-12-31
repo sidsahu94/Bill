@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Smart Billing - GST Billing, Inventory &amp; Tax Ledger</title>
+  <meta name="description" content="Commercial GST billing workspace, atomic stock control, customer profiles, and A4 PDF invoices for Indian businesses.">
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#F7F4EE">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Smart Billing">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="/vendor/bootstrap.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to main content</a>
+  <div id="navbar-placeholder"></div>
+
+  <main id="main" class="container py-4 py-lg-5">
+    <div class="row g-4 align-items-start">
+      <div class="col-12 col-lg-5 pt-lg-2">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+          <span class="status-tag bronze font-mono">GST Commercial Ledger</span>
+          <span id="liveEngineStatus" class="status-tag font-mono">Checking server…</span>
+        </div>
+
+        <h1 class="hero-title mb-3">
+          GST invoicing, stock control, and tax registers in one ledger
+        </h1>
+
+        <p class="mb-4" style="color: var(--text-secondary); font-size: 0.96rem; max-width: 44ch;">
+          Create itemized CGST/SGST and IGST invoices, adjust per-line tax slabs, track customer credit receivables, and export audit-ready CSV or A4 PDF records.
+        </p>
+
+        <div class="d-flex flex-wrap gap-2 mb-4" id="heroActions">
+          <a href="/pages/register.html" id="heroPrimaryCta" class="saas-btn saas-btn-primary">Create Workspace</a>
+          <a href="/pages/login.html" id="heroSecondaryCta" class="saas-btn saas-btn-secondary">Sign In</a>
+        </div>
+
+        <div class="ledger-card-sand">
+          <div class="d-flex align-items-center justify-content-between mb-3 pb-2" style="border-bottom: 1px solid var(--border-subtle);">
+            <div>
+              <div class="font-display fw-semibold" style="font-size: 1.05rem; color: var(--text-primary);">Treasury Suite Architecture</div>
+              <div class="text-muted-custom" style="font-size: 0.78rem;">Offline-capable ledger, atomic stock &amp; GST registers</div>
+            </div>
+            <svg width="56" height="44" viewBox="0 0 56 44" fill="none" aria-hidden="true" style="flex-shrink: 0;">
+              <rect x="3" y="5" width="32" height="34" rx="4" fill="#FCFBF8" stroke="#1B4332" stroke-width="1.5"/>
+              <rect x="19" y="10" width="32" height="30" rx="4" fill="#EFEAE0" stroke="#734E1C" stroke-width="1.5"/>
+              <line x1="25" y1="18" x2="45" y2="18" stroke="#1B4332" stroke-width="1.6" stroke-linecap="round"/>
+              <line x1="25" y1="24" x2="40" y2="24" stroke="#734E1C" stroke-width="1.4" stroke-linecap="round"/>
+              <line x1="25" y1="30" x2="35" y2="30" stroke="#4B524D" stroke-width="1.4" stroke-linecap="round"/>
+              <circle cx="44" cy="30" r="3" fill="#1B4332"/>
+            </svg>
+          </div>
+          <div class="row g-3">
+            <div class="col-6">
+              <div class="font-mono fw-semibold text-accent" style="font-size: 0.95rem;">Split POS Checkout</div>
+              <div class="text-muted-custom mt-1" style="font-size: 0.8125rem;">Barcode/SKU search, custom GST rates, and live invoice preview.</div>
+            </div>
+            <div class="col-6">
+              <div class="font-mono fw-semibold text-bronze" style="font-size: 0.95rem;">Atomic Stock &amp; Audit</div>
+              <div class="text-muted-custom mt-1" style="font-size: 0.8125rem;">Transactional inventory deductions and instant void reversals.</div>
+            </div>
+            <div class="col-6">
+              <div class="font-mono fw-semibold text-accent" style="font-size: 0.95rem;">GSTR-1 Tax Registers</div>
+              <div class="text-muted-custom mt-1" style="font-size: 0.8125rem;">Slab-wise CGST, SGST, IGST, and HSN summary tables.</div>
+            </div>
+            <div class="col-6">
+              <div class="font-mono fw-semibold text-bronze" style="font-size: 0.95rem;">Offline-Ready PWA</div>
+              <div class="text-muted-custom mt-1" style="font-size: 0.8125rem;">Installable across Desktop, Android, and iOS with local draft safety.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-7">
+        <section class="paper-invoice-sheet" aria-label="Interactive GST Invoice Calculator">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pb-3 mb-3" style="border-bottom: 1px solid var(--border-subtle);">
+            <div>
+              <h2 class="section-heading font-display" style="font-size: 1.25rem;">Interactive GST Invoice Preview</h2>
+              <p class="text-muted-custom m-0" style="font-size: 0.8125rem;">Edit items, tax slabs, or regime to test real invoice calculations.</p>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <select id="demoTaxType" aria-label="Demo tax regime" class="saas-input" style="width: auto; padding: 5px 10px; font-size: 0.78rem;">
+                <option value="CGST_SGST">CGST + SGST</option>
+                <option value="IGST">IGST</option>
+              </select>
+              <span class="status-tag bronze font-mono">INV-DEMO-042</span>
+            </div>
+          </div>
+
+          <div class="table-responsive mb-3">
+            <table class="table table-hover responsive-stack-table compact-table" id="demoTable">
+              <thead>
+                <tr>
+                  <th scope="col" style="min-width: 128px; padding: 8px 6px;">Item</th>
+                  <th scope="col" style="min-width: 70px; padding: 8px 6px;">Price (₹)</th>
+                  <th scope="col" style="min-width: 58px; padding: 8px 6px;">GST</th>
+                  <th scope="col" style="min-width: 52px; padding: 8px 6px;">Qty</th>
+                  <th scope="col" class="text-end" style="min-width: 82px; padding: 8px 6px;">Total</th>
+                  <th scope="col" class="text-end" style="width: 48px; padding: 8px 4px;"><span class="visually-hidden">Action</span></th>
+                </tr>
+              </thead>
+              <tbody id="demoTbody"></tbody>
+            </table>
+          </div>
+
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pb-3 mb-3" style="border-bottom: 1px solid var(--border-subtle);">
+            <button type="button" id="demoAddBtn" class="saas-btn saas-btn-secondary saas-btn-sm">Add Line Item</button>
+
+            <div class="d-flex align-items-center gap-2">
+              <label for="demoDiscount" class="text-muted-custom m-0" style="font-size: 0.8125rem;">Discount</label>
+              <input id="demoDiscount" type="number" min="0" step="1" value="500" class="saas-input font-mono" style="width: 96px; padding: 6px 8px;">
+              <select id="demoDiscountType" aria-label="Discount type" class="saas-input" style="width: 68px; padding: 6px 8px;">
+                <option value="flat">₹</option>
+                <option value="percentage">%</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row g-3 align-items-end">
+            <div class="col-12 col-sm-6">
+              <div class="d-flex justify-content-between mb-1" style="font-size: 0.8125rem;">
+                <span class="text-muted-custom">Taxable Subtotal</span>
+                <span id="demoSubtotal" class="font-mono">₹0.00</span>
+              </div>
+              <div class="d-flex justify-content-between mb-1" style="font-size: 0.8125rem;">
+                <span class="text-muted-custom" id="demoTaxLabel">CGST + SGST</span>
+                <span id="demoTax" class="font-mono">₹0.00</span>
+              </div>
+              <div class="d-flex justify-content-between" style="font-size: 0.8125rem;">
+                <span class="text-muted-custom">Discount Applied</span>
+                <span id="demoDiscOut" class="font-mono text-danger-soft">-₹0.00</span>
+              </div>
+            </div>
+            <div class="col-12 col-sm-6 text-sm-end">
+              <div class="text-muted-custom" style="font-size: 0.8125rem;">Grand Total</div>
+              <div id="demoGrandTotal" class="kpi-value text-accent pulse-value">₹0.00</div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script src="/vendor/gsap.min.js" defer></script>
+  <script src="/js/auth.js" defer></script>
+  <script src="/js/navbar.js" defer></script>
+  <script src="/js/pwa.js" defer></script>
+  <script src="/js/landing.js" defer></script>
+</body>
+</html>

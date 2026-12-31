@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# Local SQLite databases, legacy data & uploads
+*.db
+*.db-shm
+*.db-wal
+*.db.bak
+data/
+uploads/*
+
+# Personal / shortcut / verification artifacts
+*.pdf
+*.lnk
+download1.png
+lighthouse-report.json
+visual-qa-out/
+scratch/

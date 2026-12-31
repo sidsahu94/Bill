@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Business Settings - Smart Billing</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#F7F4EE">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Smart Billing">
+  <link href="/vendor/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to main content</a>
+  <div id="navbar-placeholder"></div>
+
+  <main class="container py-4 mb-5" id="main">
+    <div class="mb-4">
+      <h1 class="page-title">Business Settings</h1>
+      <p class="page-subtitle">Manage your account, password, invoice letterhead identity, and database backups.</p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-12 col-lg-3">
+        <div class="nav flex-column nav-pills settings-nav" id="v-pills-tab" role="tablist" aria-orientation="vertical">
+          <button class="nav-link text-start active" data-bs-toggle="pill" data-bs-target="#profile-tab" type="button" role="tab">
+            Profile
+          </button>
+          <button class="nav-link text-start" data-bs-toggle="pill" data-bs-target="#security-tab" type="button" role="tab">
+            Password
+          </button>
+          <button class="nav-link text-start" data-bs-toggle="pill" data-bs-target="#business-tab" type="button" role="tab">
+            Business &amp; GSTIN
+          </button>
+          <button class="nav-link text-start" data-bs-toggle="pill" data-bs-target="#data-tab" type="button" role="tab">
+            Backup &amp; Restore
+          </button>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-9">
+        <div class="tab-content ledger-card" id="v-pills-tabContent">
+          <div class="tab-pane fade show active" id="profile-tab" role="tabpanel">
+            <h2 class="section-heading mb-3">Account Profile</h2>
+            <form id="profileForm">
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label for="profileName" class="saas-label">Full Name</label>
+                  <input type="text" id="profileName" class="saas-input" required>
+                </div>
+                <div class="col-md-6">
+                  <label for="profileEmail" class="saas-label">Email Address</label>
+                  <input type="email" id="profileEmail" class="saas-input" disabled readonly>
+                  <div class="form-text mt-1 text-dim" style="font-size: 0.75rem;">Verified email cannot be changed.</div>
+                </div>
+                <div class="col-12 mt-3">
+                  <button type="submit" class="saas-btn saas-btn-primary" id="saveProfileBtn">Save Profile</button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <div class="tab-pane fade" id="security-tab" role="tabpanel">
+            <h2 class="section-heading mb-3">Change Password</h2>
+            <form id="securityForm">
+              <input type="text" id="hiddenUsername" autocomplete="username" style="display: none;" aria-hidden="true">
+              <div class="row g-3">
+                <div class="col-12">
+                  <label for="currentPassword" class="saas-label">Current Password</label>
+                  <input type="password" id="currentPassword" class="saas-input" autocomplete="current-password" required>
+                </div>
+                <div class="col-md-6">
+                  <label for="newPassword" class="saas-label">New Password</label>
+                  <input type="password" id="newPassword" class="saas-input" minlength="8" autocomplete="new-password" required>
+                </div>
+                <div class="col-md-6">
+                  <label for="confirmPassword" class="saas-label">Confirm New Password</label>
+                  <input type="password" id="confirmPassword" class="saas-input" minlength="8" autocomplete="new-password" required>
+                </div>
+                <div class="col-12 mt-3">
+                  <button type="submit" class="saas-btn saas-btn-danger" id="updatePasswordBtn">Update Password</button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <div class="tab-pane fade" id="business-tab" role="tabpanel">
+            <h2 class="section-heading mb-3">Business &amp; Invoice Header</h2>
+            <form id="settingsForm">
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label for="businessName" class="saas-label">Business Name</label>
+                  <input id="businessName" class="saas-input">
+                </div>
+                <div class="col-md-6">
+                  <label for="gstin" class="saas-label">Business GSTIN</label>
+                  <input id="gstin" class="saas-input font-mono" style="text-transform: uppercase;">
+                </div>
+                <div class="col-12">
+                  <label for="address" class="saas-label">Registered Address</label>
+                  <textarea id="address" class="saas-input" rows="2"></textarea>
+                </div>
+                <div class="col-md-5">
+                  <label for="invoiceTemplate" class="saas-label">Default Invoice Template</label>
+                  <select id="invoiceTemplate" class="saas-input">
+                    <option value="classic">Classic Ivory Ledger (A4)</option>
+                    <option value="executive">Forest Executive Masthead (A4)</option>
+                    <option value="thermal">Thermal 80mm Receipt</option>
+                  </select>
+                </div>
+                <div class="col-md-7">
+                  <label for="invoiceFooter" class="saas-label">Custom Invoice Footer / Bank Terms</label>
+                  <input id="invoiceFooter" class="saas-input" maxlength="240" placeholder="e.g. Subject to local jurisdiction · Thank you for your business">
+                </div>
+                <div class="col-12 mt-3">
+                  <button type="submit" class="saas-btn saas-btn-primary">Save Business Details</button>
+                </div>
+              </div>
+            </form>
+
+            <div class="mt-4 pt-4" style="border-top: 1px solid var(--border-subtle);">
+              <div class="kpi-title mb-2">Live Invoice Header &amp; Template Preview</div>
+              <div id="settingsPreviewSheet" class="paper-invoice-sheet p-3">
+                <div id="settingsPreviewHeader" class="d-flex justify-content-between align-items-start flex-wrap gap-2 pb-2 mb-2" style="border-bottom: 1px solid var(--border-subtle);">
+                  <div>
+                    <div id="spBizName" class="font-display fw-semibold" style="font-size: 1.15rem;">Business Entity</div>
+                    <div id="spBizGstin" class="font-mono text-muted-custom" style="font-size: 0.76rem;">GSTIN: Not configured</div>
+                    <div id="spBizAddr" class="text-muted-custom" style="font-size: 0.78rem;">Address not set</div>
+                  </div>
+                  <span id="spTemplateTag" class="status-tag bronze font-mono">Classic Ivory</span>
+                </div>
+                <div id="spFooter" class="text-dim" style="font-size: 0.76rem;">Computer-generated tax invoice · Smart Billing Ledger</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-pane fade" id="data-tab" role="tabpanel">
+            <h2 class="section-heading mb-3">Backup &amp; Restore</h2>
+            <div class="row g-4 pt-2" style="border-top: 1px solid var(--border-subtle);">
+              <div class="col-md-6 d-flex flex-column justify-content-between">
+                <div>
+                  <h3 class="section-heading mb-1">Export JSON Backup</h3>
+                  <p class="text-muted-custom mb-3 text-sm">Download all products, customers, invoices, and business settings.</p>
+                </div>
+                <button type="button" class="saas-btn saas-btn-secondary w-100" id="exportDbBtn">Download Backup</button>
+              </div>
+              <div class="col-md-6 d-flex flex-column justify-content-between ledger-summary-pane">
+                <div>
+                  <h3 class="section-heading mb-1">Restore from Backup</h3>
+                  <p class="text-muted-custom mb-3 text-sm">Replace current workspace records with a saved JSON snapshot.</p>
+                </div>
+                <label class="saas-btn saas-btn-secondary w-100 mb-0" style="cursor: pointer;">
+                  Select Backup File
+                  <input type="file" id="importDb" class="visually-hidden" accept=".json">
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/vendor/gsap.min.js" defer></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/navbar.js"></script>
+  <script src="/js/settings.js"></script>
+  <script src="/js/pwa.js"></script>
+</body>
+</html>

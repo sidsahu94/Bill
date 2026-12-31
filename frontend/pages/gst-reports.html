@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>GST Reports - Smart Billing</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#F7F4EE">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Smart Billing">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link href="/vendor/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to main content</a>
+  <div id="navbar-placeholder"></div>
+
+  <main class="container py-4 mb-5" id="main">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-end mb-4 gap-3 no-print">
+      <div>
+        <h1 class="page-title">GST Tax Reports</h1>
+        <p class="page-subtitle">CGST, SGST, IGST slab totals, HSN summary, and GSTR-1 invoice register exports.</p>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <button type="button" id="printGstSummaryBtn" class="saas-btn saas-btn-secondary">Print Summary</button>
+        <button type="button" id="exportGstCsvBtn" class="saas-btn saas-btn-primary">Export GSTR CSV</button>
+      </div>
+    </div>
+
+    <div class="ledger-card mb-4 no-print">
+      <div class="row g-3 align-items-end">
+        <div class="col-12 col-sm-4 col-lg-3">
+          <label for="gstFromDate" class="saas-label">From Date</label>
+          <input type="date" id="gstFromDate" class="saas-input font-mono">
+        </div>
+        <div class="col-12 col-sm-4 col-lg-3">
+          <label for="gstToDate" class="saas-label">To Date</label>
+          <input type="date" id="gstToDate" class="saas-input font-mono">
+        </div>
+        <div class="col-12 col-sm-4 col-lg-3">
+          <label for="gstRegimeFilter" class="saas-label">Tax Regime</label>
+          <select id="gstRegimeFilter" class="saas-input">
+            <option value="ALL">All Regimes</option>
+            <option value="CGST_SGST">Intra-state (CGST + SGST)</option>
+            <option value="IGST">Inter-state (IGST)</option>
+          </select>
+        </div>
+        <div class="col-12 col-lg-3 d-flex gap-2">
+          <button type="button" id="applyGstFilterBtn" class="saas-btn saas-btn-primary w-100">Apply Period</button>
+          <button type="button" id="resetGstFilterBtn" class="saas-btn saas-btn-secondary">Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <section class="paper-invoice-sheet mb-4" style="overflow: hidden; box-shadow: inset 0 4px 0 var(--bronze), var(--shadow-card);" aria-label="GSTR-1 Tax Statement Summary">
+      <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 pb-3 mb-3" style="border-bottom: 1px solid var(--border-subtle);">
+        <div>
+          <span class="status-tag bronze font-mono mb-1">GSTR-1 Tax Statement</span>
+          <h2 class="font-display m-0" style="font-size: 1.35rem; color: var(--text-primary);">Audited GST Liability Ledger</h2>
+        </div>
+        <div class="text-md-end">
+          <div class="font-mono fw-semibold text-accent" style="font-size: 0.85rem;" id="gstInvCount">0 invoices</div>
+          <div class="font-mono text-muted-custom" style="font-size: 0.78rem;" id="gstRegimeCounts">B2B: 0 · B2C: 0</div>
+        </div>
+      </div>
+
+      <div class="row g-3 align-items-center">
+        <div class="col-12 col-md-4">
+          <div class="kpi-title">Total Tax Liability</div>
+          <div class="kpi-value text-accent" style="font-size: clamp(1.5rem, 2.8vw, 2rem);" id="gstTotalTax"><span class="skeleton-block" style="width: 110px; height: 28px;"></span></div>
+        </div>
+        <div class="col-12 col-md-8">
+          <div class="ledger-metric-strip cols-3">
+            <div class="ledger-metric-cell">
+              <div class="kpi-title">Taxable Value</div>
+              <div class="kpi-value" style="font-size: 1.15rem;" id="gstTaxableVal">-</div>
+            </div>
+            <div class="ledger-metric-cell">
+              <div class="kpi-title">CGST + SGST</div>
+              <div class="kpi-value text-accent" style="font-size: 1.15rem;" id="gstCgstSgst">-</div>
+              <div class="text-muted-custom mt-1 font-mono" style="font-size: 0.74rem;" id="gstCgstSplit">Intra-state split</div>
+            </div>
+            <div class="ledger-metric-cell">
+              <div class="kpi-title">IGST Collected</div>
+              <div class="kpi-value text-bronze" style="font-size: 1.15rem;" id="gstIgstVal">-</div>
+              <div class="text-muted-custom mt-1" style="font-size: 0.74rem;">Inter-state supply</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="row g-4 mb-4">
+      <div class="col-12 col-lg-6">
+        <div class="ledger-card p-0 overflow-hidden h-100">
+          <div class="p-3" style="border-bottom: 1px solid var(--border-subtle);">
+            <h2 class="section-heading">Rate Slab Summary</h2>
+          </div>
+          <div class="table-responsive">
+            <table class="table responsive-stack-table compact-table" id="slabTable">
+              <thead>
+                <tr>
+                  <th class="ps-3">GST %</th>
+                  <th class="text-end">Taxable</th>
+                  <th class="text-end">CGST</th>
+                  <th class="text-end">SGST</th>
+                  <th class="text-end">IGST</th>
+                  <th class="text-end pe-3">Gross</th>
+                </tr>
+              </thead>
+              <tbody id="slabTbody">
+                <tr><td colspan="6" class="text-center text-muted-custom py-4">Loading slabs…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-6">
+        <div class="ledger-card p-0 overflow-hidden h-100">
+          <div class="p-3" style="border-bottom: 1px solid var(--border-subtle);">
+            <h2 class="section-heading">HSN / SAC Summary</h2>
+          </div>
+          <div class="table-responsive">
+            <table class="table responsive-stack-table compact-table" id="hsnTable">
+              <thead>
+                <tr>
+                  <th class="ps-3">HSN / SAC</th>
+                  <th class="text-center">Qty</th>
+                  <th class="text-end">Taxable</th>
+                  <th class="text-end">Tax</th>
+                  <th class="text-end pe-3">Total</th>
+                </tr>
+              </thead>
+              <tbody id="hsnTbody">
+                <tr><td colspan="5" class="text-center text-muted-custom py-4">Loading HSN summary…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ledger-card p-0 overflow-hidden">
+      <div class="p-3" style="border-bottom: 1px solid var(--border-subtle);">
+        <h2 class="section-heading">Invoice-Wise GST Register</h2>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover responsive-stack-table compact-table" id="gstRegisterTable">
+          <thead>
+            <tr>
+              <th class="ps-3">Invoice #</th>
+              <th>Customer &amp; GSTIN</th>
+              <th>Date</th>
+              <th>Regime</th>
+              <th class="text-end">Taxable</th>
+              <th class="text-end">Tax</th>
+              <th class="text-end pe-3">Total</th>
+            </tr>
+          </thead>
+          <tbody id="gstRegisterTbody">
+            <tr><td colspan="7" class="text-center text-muted-custom py-5">Loading GST register…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/vendor/gsap.min.js" defer></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/navbar.js"></script>
+  <script src="/js/gst-reports.js"></script>
+  <script src="/js/pwa.js"></script>
+</body>
+</html>
